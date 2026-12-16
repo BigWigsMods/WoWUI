@@ -5,18 +5,6 @@ function SuperDistrictMixin:OnLoad()
 
 	self.selectedSuperDistrictID = nil;
 
-	EventRegistry:RegisterCallback("SuperDistrict.SelectSuperDistrict", function(_, superDistrictID)
-		self:UpdateSelection(superDistrictID);
-	end, self);
-
-	EventRegistry:RegisterCallback("SuperDistrict.ConfirmSuperDistrict", function(_, idx)
-		self:ConfirmSuperDistrict();
-	end, self);
-
-	EventRegistry:RegisterCallback("SuperDistrict.CancelSelection", function(_, idx)
-		self:OnCancel();
-	end, self);
-
 	self:RegisterEvent("SUPER_DISTRICT_LIST_UPDATED");
 
 	self.districtButtonPool = CreateFramePoolCollection();
@@ -39,6 +27,14 @@ function SuperDistrictMixin:OnLoad()
 			end
 			rootDescription:CreateRadio(subRegionDisplayName, IsSelected, SetSelected, subRegion);
 		end
+	end);
+
+	self.SelectButton:SetScript("OnClick", function(...)
+		self:ConfirmSuperDistrict();
+	end);
+
+	self.CancelButton:SetScript("OnClick", function(...)
+		self:OnCancel();
 	end);
 
 	self:RefreshSuperDistrictButtons();
@@ -79,15 +75,23 @@ function SuperDistrictMixin:RefreshSuperDistrictButtons()
 	self.districtButtonPool:ReleaseAll();
 	self.districtButtons = {};
 
-	local superDistrictInfos = C_DistrictUtils.GetAvailableSuperDistricts();
+	local function UpdateSelection(button, ...)
+		button:OnClick(...);
 
+		self:UpdateSelection(button.superDistrictID);
+	end
+
+	local superDistrictInfos = C_DistrictUtils.GetAvailableSuperDistricts();
 	for i, superDistrictInfo in ipairs(superDistrictInfos) do
 		local button = self.districtButtonPool:Acquire("SuperDistrictButtonTemplate");
-		button.superDistrictID = superDistrictInfo.superDistrictID;
+		local superDistrictID = superDistrictInfo.superDistrictID;
+		button.superDistrictID = superDistrictID;
 		button.layoutIndex = i;
-		button:SetupSuperDistrictButton(superDistrictInfo.superDistrictID);
+		button:SetupSuperDistrictButton(superDistrictID);
 		button:Show();
 		table.insert(self.districtButtons, button);
+
+		button:SetScript("OnClick", UpdateSelection);
 	end
 
 	self.ButtonLayout:Layout();
@@ -137,16 +141,12 @@ end
 
 function SuperDistrictMixin:SetupGamepad()
 	local select = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, function()
-		EventRegistry:TriggerEvent("SuperDistrict.ConfirmSuperDistrict");
+		self:ConfirmSuperDistrict();
 	end, ACTION_LABEL_SELECT);
-
-	local back = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_RIGHT, function()
-		EventRegistry:TriggerEvent("SuperDistrict.CancelSelection");
-	end, FRAME_ACTION_BACK);
 
 	self.frameFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "SuperDistrictFooter");
 	self.frameFooter:AddPromptedBinding(select);
-	self.frameFooter:AddPromptedBinding(back);
+	self.frameFooter:AddStandardBackPrompt();
 	self.frameFooter:Finalize();
 	self.frameFooter.inputLegend:ClearAllPoints();
 	self.frameFooter.inputLegend:SetPoint("BOTTOM", self, "BOTTOM", 0, 10);
@@ -160,6 +160,11 @@ end
 function SuperDistrictMixin:UninitializeGamepad()
 	self.SelectButton:Show();
 	self.CancelButton:Show();
+end
+
+function SuperDistrictMixin:SmartNavigationCloseHandler()
+	self:OnCancel();
+	return true;
 end
 
 function SuperDistrictMixin:RegisterForTransitions()
@@ -206,8 +211,6 @@ end
 function SuperDistrictButtonMixin:OnClick()
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 	self:SetChecked(true);
-
-	EventRegistry:TriggerEvent("SuperDistrict.SelectSuperDistrict", self.superDistrictID);
 end
 
 function SuperDistrictButtonMixin:NarrationGetName()
@@ -231,5 +234,5 @@ function SuperDistrictButtonMixin:NarrationGetDescription()
 end
 
 function SuperDistrictButtonMixin:OnSmartNavSelect()
-	self:OnClick();
+	self:Click();
 end

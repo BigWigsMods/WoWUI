@@ -415,6 +415,7 @@
 				<xs:element name="OnReceiveDrag" type="ScriptType"/>
 				<xs:element name="PreClick" type="ScriptType"/>
 				<xs:element name="OnClick" type="ScriptType"/>
+				<xs:element name="OnSignal" type="ScriptType"/>
 				<xs:element name="PostClick" type="ScriptType"/>
 				<xs:element name="OnDoubleClick" type="ScriptType"/>
 				<xs:element name="OnValueChanged" type="ScriptType"/>

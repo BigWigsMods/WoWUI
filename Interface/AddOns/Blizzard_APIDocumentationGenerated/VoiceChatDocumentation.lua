@@ -30,6 +30,7 @@ local VoiceChat =
 		{
 			Name = "BeginLocalCapture",
 			Type = "Function",
+			HasRestrictions = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -547,6 +548,15 @@ local VoiceChat =
 			Returns =
 			{
 				{ Name = "isParentalMuted", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsPartyLeaderInVoiceChat",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "isPartyLeaderInVoiceChat", Type = "bool", Nilable = false },
 			},
 		},
 		{
