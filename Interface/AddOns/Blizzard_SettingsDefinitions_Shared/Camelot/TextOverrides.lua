@@ -1,5 +1,5 @@
 CVarCallbackRegistry:SetCVarCachable("streamerMode");
-CVarCallbackRegistry:SetCVarCachable("streamerModeDockedChat");
+CVarCallbackRegistry:SetCVarCachable("streamerModeChatUnchanged");
 CVarCallbackRegistry:SetCVarCachable("streamerNameMasking");
 CVarCallbackRegistry:SetCVarCachable("realIDNameMasking");
 CVarCallbackRegistry:SetCVarCachable("battleTagNameMasking");
@@ -26,9 +26,9 @@ function RegisterStreamerMode(category, layout)
 
 	local _, enabledInitializer = Settings.SetupCVarCheckbox(category, "streamerMode", SETTING_STREAMER_MODE, OPTION_TOOLTIP_STREAMER_MODE);
 
-	local _, dockedChatInitializer = Settings.SetupCVarCheckbox(category, "streamerModeDockedChat", DOCKED_CHAT_UNCHANGED, OPTION_TOOLTIP_DOCKED_CHAT_UNCHANGED);
-	InitStreamerOption(dockedChatInitializer);
-	dockedChatInitializer:SetParentInitializer(enabledInitializer, StreamerOptionsModifiable);
+	local _, chatInitializer = Settings.SetupCVarCheckbox(category, "streamerModeChatUnchanged", STREAMER_CHAT_UNCHANGED, OPTION_TOOLTIP_STREAMER_CHAT_UNCHANGED);
+	InitStreamerOption(chatInitializer);
+	chatInitializer:SetParentInitializer(enabledInitializer, StreamerOptionsModifiable);
 
 
 	-- Name Anonymization / Masking
@@ -54,4 +54,25 @@ function RegisterStreamerMode(category, layout)
 	local _, whisperInitializer = Settings.SetupCVarCheckbox(category, "whisperMessageMasking", SETTING_WHISPERS, OPTION_TOOLTIP_WHISPERS);
 	InitStreamerOption(whisperInitializer);
 	whisperInitializer:SetParentInitializer(nameMaskingInitializer, NameMaskingOptionsModifiable);
+
+	-- Keybinds
+	do
+		local action = "TOGGLESTREAMERMODE";
+		local bindingIndex = C_KeyBindings.GetBindingIndex(action);
+		if bindingIndex then
+			local initializer = CreateKeybindingEntryInitializer(bindingIndex, true);
+			initializer:AddSearchTags(GetBindingName(action));
+			layout:AddInitializer(initializer);
+		end
+	end
+
+	do
+		local action = "TOGGLESTREAMERNAMEMASKING";
+		local bindingIndex = C_KeyBindings.GetBindingIndex(action);
+		if bindingIndex then
+			local initializer = CreateKeybindingEntryInitializer(bindingIndex, true);
+			initializer:AddSearchTags(GetBindingName(action));
+			layout:AddInitializer(initializer);
+		end
+	end
 end

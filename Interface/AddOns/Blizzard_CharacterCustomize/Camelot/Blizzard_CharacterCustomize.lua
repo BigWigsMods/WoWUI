@@ -782,7 +782,13 @@ function CharCustomizeMixin:OnOptionButtonsUpdated()
 		end
 
 		if (lastOption) then
-			SmartNavigation_AddBidirectionalJumpNavigationOverride(lastOption, SMART_NAV_INPUT_DIRECTION.DOWN, SDToggleButton);
+			-- The self found toggle is stacked above the SD toggle, and is only shown when the game rule allows it.
+			local firstToggle = SelfFoundToggleButton:IsShown() and SelfFoundToggleButton or SDToggleButton;
+			SmartNavigation_AddBidirectionalJumpNavigationOverride(lastOption, SMART_NAV_INPUT_DIRECTION.DOWN, firstToggle);
+
+			if SelfFoundToggleButton:IsShown() then
+				SmartNavigation_AddBidirectionalJumpNavigationOverride(SelfFoundToggleButton, SMART_NAV_INPUT_DIRECTION.DOWN, SDToggleButton);
+			end
 		end
 
 		-- Category buttons also get reset when the option buttons are updated, so we can update the gamepad tab indicators now too.

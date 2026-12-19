@@ -26,6 +26,7 @@ local function SetupCVarsForInputMode( useGamepad )
 	-- SoftTarget[*]
 	SetupTempCVar(useGamepad, "SoftTargetEnemy", 1);
 	SetupTempCVar(useGamepad, "SoftTargetFriend", 0);
+	SetupTempCVar(useGamepad, "SoftTargetInteract", Enum.SoftTargetEnableFlags.Gamepad);
 	SetupTempCVar(useGamepad, "SoftTargetIconEnemy", 0);
 	SetupTempCVar(useGamepad, "SoftTargetIconFriend", 0);
 	SetupTempCVar(useGamepad, "SoftTargetWithLocked", 1);
@@ -33,9 +34,10 @@ local function SetupCVarsForInputMode( useGamepad )
 	SetupTempCVar(useGamepad, "SoftTargetIconInteract", 1);
 	SetupTempCVar(useGamepad, "SoftTargetNameplateEnemy", 0);
 	SetupTempCVar(useGamepad, "SoftTargetNameplateInteract", 0);
-	SetupTempCVar(useGamepad, "SoftTargetTooltipEnemy", 0);
+	SetupTempCVar(useGamepad, "SoftTargetTooltipEnemy", 1);
 	SetupTempCVar(useGamepad, "SoftTargetTooltipFriend", 0);
-	SetupTempCVar(useGamepad, "SoftTargetInteract", 1);
+	SetupTempCVar(useGamepad, "SoftTargetTooltipInteract", 1);
+	SetupTempCVar(useGamepad, "SoftTargetTooltipDurationMs", 0);
 	SetupTempCVar(useGamepad, "SoftTargetInteractRange", 20);
 	SetupTempCVar(useGamepad, "SoftTargetIconGameObject", 1);
 	SetupTempCVar(useGamepad, "SoftTargetEnemyArc", 1);
@@ -83,44 +85,19 @@ local function RegisterEvents()
 
 	InputUtil.RegisterForInterfaceTransitions(Gamepad);
 	InputUtil.RegisterGamepadInit(Gamepad, function ()
+		EventRegistry:RegisterFrameEventAndCallback("PLAYER_LOGOUT", function ()
+			SetupCVarsForInputMode(false);
+		end, Gamepad);
+
 		SetupCVarsForInputMode(true);
 		SetGamepadModeCoreBindingContextActive(true);
-
-		if Kiosk and Kiosk.IsEnabled() then
-			EventRegistry:RegisterFrameEventAndCallback("PLAYER_ENTERING_WORLD",
-				function(_, isInitialLogin, isReloadingUi)
-					if isInitialLogin then
-						SetupCVarsForInputMode(true);
-					end
-				end, Gamepad)
-		end
 	end);
 	InputUtil.RegisterMKBInit(Gamepad, function ()
-		if Kiosk and Kiosk.IsEnabled() then
-			EventRegistry:RegisterFrameEventAndCallback("PLAYER_ENTERING_WORLD",
-				function(_, isInitialLogin, isReloadingUi)
-					if (not isInitialLogin) and isReloadingUi then
-						C_CVar.SetCVar("SoftTargetNameplateEnemy", 1);
-						C_CVar.SetCVar("SoftTargetInteractRange", 10);
-						C_CVar.SetCVar("SoftTargetIconGameObject", 0);
-						C_CVar.SetCVar("SoftTargetEnemyArc", 2);
-						C_CVar.SetCVar("SoftTargetInteractArc", 0);
-						C_CVar.SetCVar("SoftTargetNameplateSize", 19);
-					end
-				end, Gamepad);
-		end
-
 		SetupCVarsForInputMode(false);
 	end);
 	InputUtil.RegisterGamepadUninit(Gamepad, function ()
 		SetupCVarsForInputMode(false);
 		SetGamepadModeCoreBindingContextActive(false);
-		local EDITMODE_MODERN_PRESET_LAYOUT_INDEX = Enum.EditModePresetLayouts.Modern + 1;
-		C_EditMode.SetActiveLayout(EDITMODE_MODERN_PRESET_LAYOUT_INDEX);
-
-		if Kiosk and Kiosk.IsEnabled() then
-			EventRegistry:UnregisterFrameEventAndCallback("PLAYER_ENTERING_WORLD", Gamepad);
-		end
 	end);
 end
 

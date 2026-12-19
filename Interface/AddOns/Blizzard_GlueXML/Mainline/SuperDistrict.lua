@@ -155,6 +155,10 @@ end
 function SuperDistrictMixin:InitializeGamepad()
 	self.SelectButton:Hide();
 	self.CancelButton:Hide();
+
+	if self:IsShown() then
+		GamepadMode.FrameControlsManager:FrameShown(self);
+	end
 end
 
 function SuperDistrictMixin:UninitializeGamepad()
@@ -199,13 +203,17 @@ function SuperDistrictButtonMixin:SetupSuperDistrictButton(superDistrictID)
 	self.Icon:SetTexture(info.iconFileDataID);
 	self.Description:SetText(info.description);
 
+	local backgroundAtlas = "Mode-Selection-Card-Regular";
 	if info.overrideBgAtlas and info.overrideBgAtlas ~= "" then
-		self.Background:SetAtlas(info.overrideBgAtlas);
+		backgroundAtlas = info.overrideBgAtlas;
 	end
+	self.Background:SetAtlas(backgroundAtlas);
 
+	local glowAtlas =  "Mode-Selection-Card-Regular-yellow-glow";
 	if info.overrideBgGlowAtlas and info.overrideBgGlowAtlas ~= "" then
-		self:SetCheckedTexture(info.overrideBgGlowAtlas);
+		glowAtlas = info.overrideBgGlowAtlas
 	end
+	self:SetCheckedTexture(glowAtlas);
 end
 
 function SuperDistrictButtonMixin:OnClick()

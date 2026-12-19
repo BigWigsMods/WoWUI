@@ -211,6 +211,11 @@ function CharacterSelectListCharacterMixin:OnEnter()
 end
 
 function CharacterSelectListCharacterMixin:OnSmartNavSelect()
+	-- Character services flows pick the character on click, so focusing one must not select it.
+	if CharacterServicesCharacterSelector:IsActive() then
+		return;
+	end
+
 	CharacterSelectUtil.SelectAtIndex(self:GetCharacterIndex());
 end
 
@@ -932,6 +937,26 @@ function CharacterSelectListCharacterInnerContentMixin:UpdateCharacterDisplayInf
 			statusText:SetText(CHARSELECT_CHAR_INACTIVE_CHAR);
 		end
 	end
+
+	-- If we are in realmless and the above has put our realm name in, clear it out
+	if C_CharacterServices.IsRealmlessRealmSelectionEnabled() then
+		if not characterInfo or not CharSelectServicesFlowFrame:IsShown() then
+			return;
+		end
+
+		local realmName = characterInfo.realmName;
+		if not realmName or realmName == "" or statusText:GetText() ~= realmName then
+			return;
+		end
+
+		if IsRPEBoostEligible(self:GetParent():GetCharacterID()) then
+			statusText:SetFontObject("GlueFontHighlightLarge");
+			statusText:SetText(RPE_CATCH_UP_AVAILABLE);
+		else
+			statusText:SetFontObject("GlueFontDisableLarge");
+			statusText:SetText(characterInfo.areaName or "");
+		end
+	end
 end
 
 function CharacterSelectListCharacterInnerContentMixin:SetupPadlock()
@@ -1253,7 +1278,7 @@ function CharacterSelectListNotificationButtonMixin:UpdateNotificationType()
 	local selfFoundIcon = self:GetParent().selfFoundIcon;
 	if selfFoundIcon then
 		selfFoundIcon:ClearAllPoints();
-		selfFoundIcon:SetPoint("TOPLEFT", -18, currentNotificationType and -40 or -8);
+		selfFoundIcon:SetPoint("TOPLEFT", -22, currentNotificationType and -42 or -4);
 	end
 end
 

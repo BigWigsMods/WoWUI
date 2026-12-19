@@ -2261,9 +2261,6 @@ function FCFDock_AddChatFrame(dock, chatFrame, position)
 
 	dock.overflowButton.list:Hide();
 	FCFDock_UpdateTabs(dock);
-
-	-- Whether a window is masked depends on whether it is docked.
-	ChatFrameUtil.RefreshMaskedChatFrame(chatFrame);
 end
 
 function FCFDock_RemoveChatFrame(dock, chatFrame)
@@ -2297,9 +2294,6 @@ function FCFDock_RemoveChatFrame(dock, chatFrame)
 	dock.overflowButton.list:Hide();
 	FCF_CheckShowChatFrame(chatFrame);
 	FCFDock_UpdateTabs(dock);
-
-	-- Whether a window is masked depends on whether it is docked.
-	ChatFrameUtil.RefreshMaskedChatFrame(chatFrame);
 end
 
 function FCFDock_HasDockedChatFrame(dock, chatFrame)

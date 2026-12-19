@@ -368,3 +368,11 @@ end);
 SlashCommandUtil.CheckAddSlashCommand(SLASH_COMMAND.CLICK_CASTING, SLASH_COMMAND_CATEGORY.EDIT_MODE, function(msg)
 	ToggleClickBindingFrame();
 end);
+
+SlashCommandUtil.CheckAddSlashCommand(SLASH_COMMAND.STREAMING, SLASH_COMMAND_CATEGORY.CHAT_COMMAND, function(msg)
+	SetCVar("streamerMode", not GetCVarBool("streamerMode"));
+end);
+
+SlashCommandUtil.CheckAddSlashCommand(SLASH_COMMAND.STREAMANON, SLASH_COMMAND_CATEGORY.CHAT_COMMAND, function(msg)
+	SetCVar("streamerNameMasking", not GetCVarBool("streamerNameMasking"));
+end);

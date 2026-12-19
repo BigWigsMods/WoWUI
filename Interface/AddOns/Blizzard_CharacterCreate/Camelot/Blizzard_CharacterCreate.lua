@@ -235,6 +235,7 @@ function CharacterCreateMixin:OnShow()
 	else
 		self.currentPaidServiceName = nil;
 		C_CharacterCreation.ResetCharCustomize();
+		self.SelfFoundToggleButton:SetChecked(false);
 		if not C_GameRules.IsPlunderstorm() then
 			NameChoiceFrame.EditBox:SetText("");
 			NameChoiceFrame.EditBoxSurname:SetText("");
@@ -808,9 +809,8 @@ function CharacterCreateMixin:GetCreateCharacterFaction()
 end
 
 function CharacterCreateMixin:CreateCharacter()
-	if CharacterCreateSelfFound then
-		C_CharacterCreation.ToggleSelfFoundMode(CharacterCreateSelfFound:GetChecked());
-	end
+	local isSelfFound = C_GameRules.IsSelfFoundAllowed() and self.SelfFoundToggleButton:GetChecked();
+	C_CharacterCreation.ToggleSelfFoundMode(isSelfFound);
 
 	if self.paidServiceType then
 		StaticPopup_Show("CONFIRM_PAID_SERVICE");

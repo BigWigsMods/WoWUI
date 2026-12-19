@@ -238,6 +238,27 @@
 				<Anchor point="CENTER" x="112" y="-112" relativeKey="$parent.Background"/>
 			</Anchors>
 		</Frame>
+		<Frame parentKey="CancelPrompt" inherits="InputIconTextureFrameTemplate">
+			<KeyValues>
+				<KeyValue key="mappedButtonKey" value="GAMEPAD_STICK_RIGHT_PRESS" type="global"/>
+				<KeyValue key="useDropShadow" value="true" type="boolean"/>
+			</KeyValues>
+			<Size x="36" y="36"/>
+			<Anchors>
+				<Anchor point="CENTER" relativeKey="$parent.Background" y="4"/>
+			</Anchors>
+			<Layers>
+				<Layer level="OVERLAY">
+					<FontString inherits="GameFontNormal" justifyH="CENTER" justifyV="MIDDLE" text="CANCEL">
+						<Size x="90" y="40"/>
+						<Anchors>
+							<Anchor point="TOP" relativePoint="BOTTOM" y="12"/>
+						</Anchors>
+						<Color color="NORMAL_FONT_COLOR"/>
+					</FontString>
+				</Layer>
+			</Layers>
+		</Frame>
 	</Frames>
 	<Scripts>
 		<OnLoad method="OnLoad"/>
